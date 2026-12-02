@@ -14,7 +14,7 @@ const WEATHER_LOCATION = {
 
 const CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Cache-Control": "public, max-age=10800"
 };
@@ -36,7 +36,7 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
                 "Content-Type": "application/json; charset=utf-8",
                 "Access-Control-Allow-Origin": "*",
                 "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-                "Access-Control-Allow-Headers": "Content-Type",
+                "Access-Control-Allow-Headers": "Content-Type, Authorization",
                 ...extraHeaders
             }
         }
@@ -299,6 +299,178 @@ export default {
         ) {
             return handleAnalytics(request, env);
         }
+   
+
+        async function handleAnalyticsReport(request, env) {
+    const url = new URL(request.url);
+
+    const year = Number(url.searchParams.get("year"));
+    const week = Number(url.searchParams.get("week"));
+
+    if (!year || !week || week < 1 || week > 53) {
+        return adminJson(
+            {
+                error: "Parâmetros year e week inválidos."
+            },
+            400
+        );
+    }
+
+    // ISO week: segunda-feira da semana solicitada
+    function getDateOfISOWeek(week, year) {
+        const simple = new Date(Date.UTC(year, 0, 4));
+        const dayOfWeek = simple.getUTCDay() || 7;
+
+        const monday = new Date(simple);
+        monday.setUTCDate(
+            simple.getUTCDate() - dayOfWeek + 1 + (week - 1) * 7
+        );
+
+        return monday;
+    }
+
+    const startDate = getDateOfISOWeek(week, year);
+
+    const endDate = new Date(startDate);
+    endDate.setUTCDate(endDate.getUTCDate() + 7);
+
+    const start = startDate.toISOString();
+    const end = endDate.toISOString();
+
+    const eventsResult = await env.DB.prepare(`
+        SELECT
+            device_id,
+            event_type,
+            duration_seconds,
+            created_at,
+            content_id,
+            metadata
+        FROM events
+        WHERE created_at >= ?
+          AND created_at < ?
+        ORDER BY created_at ASC
+    `)
+        .bind(start, end)
+        .all();
+
+    const devicesResult = await env.DB.prepare(`
+        SELECT
+            device_id,
+            name,
+            type,
+            location,
+            last_seen_at,
+            active
+        FROM devices
+    `).all();
+
+    const events = eventsResult.results || [];
+    const devices = devicesResult.results || [];
+
+    const deviceMap = new Map();
+
+    for (const device of devices) {
+        deviceMap.set(device.device_id, {
+            deviceId: device.device_id,
+            name: device.name || device.device_id,
+            type: device.type || "tablet",
+            location: device.location || "",
+            sessions: 0,
+            activeSeconds: 0,
+            adImpressions: 0,
+            adDurationSeconds: 0,
+            heartbeats: 0,
+            lastHeartbeat: null
+        });
+    }
+
+    let totalSessions = 0;
+    let totalActiveSeconds = 0;
+    let totalAdImpressions = 0;
+    let totalAdDurationSeconds = 0;
+    let totalHeartbeats = 0;
+
+    for (const event of events) {
+        if (!deviceMap.has(event.device_id)) {
+            deviceMap.set(event.device_id, {
+                deviceId: event.device_id,
+                name: event.device_id,
+                type: "unknown",
+                location: "",
+                sessions: 0,
+                activeSeconds: 0,
+                adImpressions: 0,
+                adDurationSeconds: 0,
+                heartbeats: 0,
+                lastHeartbeat: null
+            });
+        }
+
+        const device = deviceMap.get(event.device_id);
+
+        const duration = Number(event.duration_seconds || 0);
+
+        if (event.event_type === "session_start") {
+            device.sessions += 1;
+            totalSessions += 1;
+        }
+
+        if (event.event_type === "heartbeat") {
+            device.heartbeats += 1;
+            device.activeSeconds += duration;
+
+            totalHeartbeats += 1;
+            totalActiveSeconds += duration;
+
+            if (
+                !device.lastHeartbeat ||
+                event.created_at > device.lastHeartbeat
+            ) {
+                device.lastHeartbeat = event.created_at;
+            }
+        }
+
+        if (event.event_type === "advertisement_impression") {
+            device.adImpressions += 1;
+            totalAdImpressions += 1;
+        }
+
+        if (event.event_type === "advertisement_display_duration") {
+            device.adDurationSeconds += duration;
+            totalAdDurationSeconds += duration;
+        }
+    }
+
+    const deviceList = Array.from(deviceMap.values());
+
+    const devicesWithAds = deviceList.filter(
+        device => device.adImpressions > 0
+    ).length;
+
+    return adminJson({
+        success: true,
+
+        period: {
+            year,
+            week,
+            start,
+            end
+        },
+
+        summary: {
+            sessions: totalSessions,
+            activeSeconds: totalActiveSeconds,
+            slides: totalHeartbeats,
+            adImpressions: totalAdImpressions,
+            adDurationSeconds: totalAdDurationSeconds,
+            advertisers: devicesWithAds
+        },
+
+        devices: deviceList,
+
+        generatedAt: new Date().toISOString()
+    });
+}
 
         // ========================================
         // ANALYTICS REPORT
@@ -1694,5 +1866,263 @@ async function handleAnalytics(request, env) {
             details: error?.message || String(error),
             stack: error?.stack || null
         }, 500);
+    }
+}
+// ============================================================
+// DISPOSITIVOS — ADMIN
+// ============================================================
+
+async function handleDevices(request, env) {
+
+    const user = await requireAdmin(
+        request,
+        env
+    );
+
+    if (!user) {
+        return jsonResponse(
+            {
+                success: false,
+                error: "Não autorizado."
+            },
+            401
+        );
+    }
+
+    try {
+
+        const result =
+            await env.DB
+                .prepare(`
+                    SELECT
+                        id,
+                        device_id AS deviceId,
+                        name,
+                        type,
+                        location,
+                        environment,
+                        created_at AS createdAt,
+                        last_seen_at AS lastSeenAt,
+                        active
+                    FROM devices
+                    ORDER BY
+                        active DESC,
+                        name ASC,
+                        created_at DESC
+                `)
+                .all();
+
+        return jsonResponse(
+            {
+                success: true,
+                devices:
+                    result.results || []
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "[Devices] Erro ao listar dispositivos:",
+            error
+        );
+
+        return jsonResponse(
+            {
+                success: false,
+                error:
+                    "Não foi possível listar os dispositivos."
+            },
+            500
+        );
+
+    }
+}
+
+
+async function handleDeviceUpdate(
+    request,
+    env,
+    deviceId
+) {
+
+    const user =
+        await requireAdmin(
+            request,
+            env
+        );
+
+    if (!user) {
+        return jsonResponse(
+            {
+                success: false,
+                error: "Não autorizado."
+            },
+            401
+        );
+    }
+
+    if (!deviceId) {
+        return jsonResponse(
+            {
+                success: false,
+                error:
+                    "deviceId não informado."
+            },
+            400
+        );
+    }
+
+    let body;
+
+    try {
+
+        body =
+            await request.json();
+
+    } catch (error) {
+
+        return jsonResponse(
+            {
+                success: false,
+                error:
+                    "JSON inválido."
+            },
+            400
+        );
+
+    }
+
+    const name =
+        String(
+            body.name || ""
+        ).trim();
+
+    const type =
+        String(
+            body.type ||
+            "tablet"
+        ).trim();
+
+    const location =
+        String(
+            body.location ||
+            ""
+        ).trim();
+
+    const environment =
+        String(
+            body.environment ||
+            "production"
+        ).trim();
+
+    const active =
+        body.active === false
+            ? 0
+            : 1;
+
+
+    if (!name) {
+
+        return jsonResponse(
+            {
+                success: false,
+                error:
+                    "O nome de identificação é obrigatório."
+            },
+            400
+        );
+
+    }
+
+
+    try {
+
+        const result =
+            await env.DB
+                .prepare(`
+                    UPDATE devices
+                    SET
+                        name = ?,
+                        type = ?,
+                        location = ?,
+                        environment = ?,
+                        active = ?
+                    WHERE device_id = ?
+                `)
+                .bind(
+                    name,
+                    type,
+                    location,
+                    environment,
+                    active,
+                    deviceId
+                )
+                .run();
+
+
+        if (
+            !result.meta ||
+            result.meta.changes === 0
+        ) {
+
+            return jsonResponse(
+                {
+                    success: false,
+                    error:
+                        "Dispositivo não encontrado."
+                },
+                404
+            );
+
+        }
+
+
+        const updated =
+            await env.DB
+                .prepare(`
+                    SELECT
+                        id,
+                        device_id AS deviceId,
+                        name,
+                        type,
+                        location,
+                        environment,
+                        created_at AS createdAt,
+                        last_seen_at AS lastSeenAt,
+                        active
+                    FROM devices
+                    WHERE device_id = ?
+                    LIMIT 1
+                `)
+                .bind(
+                    deviceId
+                )
+                .first();
+
+
+        return jsonResponse(
+            {
+                success: true,
+                device: updated
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "[Devices] Erro ao atualizar dispositivo:",
+            error
+        );
+
+        return jsonResponse(
+            {
+                success: false,
+                error:
+                    "Não foi possível atualizar o dispositivo."
+            },
+            500
+        );
+
     }
 }

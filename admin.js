@@ -306,5 +306,224 @@
     window.setInterval(refreshDashboard, REFRESH_INTERVAL);
   }
 
+  // ============================================================
+  // DISPOSITIVOS
+  // ============================================================
+
+  async function loadDevices() {
+
+    const container =
+      document.getElementById(
+        "devices-list"
+      );
+
+    if (!container) {
+      return;
+    }
+
+    container.innerHTML = `
+        <div class="loading">
+            Carregando dispositivos...
+        </div>
+    `;
+
+    try {
+
+      const data =
+        await api("/devices");
+
+      renderDevices(
+        Array.isArray(data.devices)
+          ? data.devices
+          : []
+      );
+
+    } catch (error) {
+
+      container.innerHTML = `
+            <div class="admin-error">
+                ${escapeHtml(
+        error.message ||
+        "Não foi possível carregar os dispositivos."
+      )}
+            </div>
+        `;
+    }
+  }
+
+  function renderDevices(devices) {
+
+    const container =
+      document.getElementById(
+        "devices-list"
+      );
+
+    if (!container) {
+      return;
+    }
+
+    if (devices.length === 0) {
+
+      container.innerHTML = `
+            <div class="empty">
+                Nenhum dispositivo encontrado.
+            </div>
+        `;
+
+      return;
+    }
+
+    container.innerHTML =
+      devices.map(
+        (device) => {
+
+          const status =
+            getDeviceStatus(
+              device.lastSeenAt,
+              device.active
+            );
+
+          return `
+                    <article
+                        class="device-card"
+                        data-device-id="${escapeHtml(
+            device.deviceId
+          )}"
+                    >
+
+                        <div class="device-card-header">
+
+                            <div>
+
+                                <span
+                                    class="device-status ${status.className}"
+                                >
+                                    ${status.label}
+                                </span>
+
+                                <h3>
+                                    ${escapeHtml(
+            device.name ||
+            "Não identificado"
+          )}
+                                </h3>
+
+                            </div>
+
+                            <button
+                                type="button"
+                                class="device-edit-button"
+                                data-device-edit="${escapeHtml(
+            device.deviceId
+          )}"
+                            >
+                                Editar
+                            </button>
+
+                        </div>
+
+
+                        <div class="device-info">
+
+                            <div>
+                                <span>ID técnico</span>
+                                <strong>
+                                    ${escapeHtml(
+            device.deviceId
+          )}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Tipo</span>
+                                <strong>
+                                    ${escapeHtml(
+            device.type ||
+            "Não definido"
+          )}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Localização</span>
+                                <strong>
+                                    ${escapeHtml(
+            device.location ||
+            "Não definida"
+          )}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Ambiente</span>
+                                <strong>
+                                    ${escapeHtml(
+            device.environment ||
+            "production"
+          )}
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </article>
+                `;
+        }
+      ).join("");
+
+    bindDeviceEditButtons(
+      devices
+    );
+  }
+
+  function getDeviceStatus(
+    lastSeenAt,
+    active
+  ) {
+
+    if (!active) {
+
+      return {
+        label: "Inativo",
+        className: "status-inactive"
+      };
+    }
+
+    if (!lastSeenAt) {
+
+      return {
+        label: "Nunca conectado",
+        className: "status-unknown"
+      };
+    }
+
+    const lastSeen =
+      new Date(
+        lastSeenAt
+      ).getTime();
+
+    const elapsed =
+      Date.now() -
+      lastSeen;
+
+    // 5 minutos
+    if (
+      elapsed <=
+      5 * 60 * 1000
+    ) {
+
+      return {
+        label: "Online",
+        className: "status-online"
+      };
+    }
+
+    return {
+      label: "Offline",
+      className: "status-offline"
+    };
+  }
+  
+
   init();
 })();
