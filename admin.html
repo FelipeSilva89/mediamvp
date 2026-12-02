@@ -73,8 +73,53 @@
       </section>
 
       <section id="devices" class="section">
-        <div class="section-intro"><h2>Dispositivos</h2><p>Status dos dispositivos cadastrados no MediaMVP.</p></div>
-        <article class="panel"><div id="devices-table" class="table-wrap"></div></article>
+      
+        <!-- ======================================== -->
+        <!-- STATUS DOS DISPOSITIVOS -->
+        <!-- ======================================== -->
+      
+        <div class="section-intro">
+          <h2>Dispositivos</h2>
+          <p>Status dos dispositivos cadastrados no MediaMVP.</p>
+        </div>
+      
+        <article class="panel">
+          <div id="devices-table" class="table-wrap"></div>
+        </article>
+      
+      
+        <!-- ======================================== -->
+        <!-- GERENCIAMENTO DOS DISPOSITIVOS -->
+        <!-- ======================================== -->
+      
+        <div class="section-intro" style="margin-top: 28px;">
+      
+          <div>
+            <h2>Gerenciamento</h2>
+      
+            <p>
+              Identifique e gerencie os dispositivos MediaMVP.
+            </p>
+          </div>
+      
+          <button id="refresh-devices" class="secondary-button" type="button">
+            Atualizar
+          </button>
+      
+        </div>
+      
+      
+        <div id="devices-message" class="admin-message" hidden></div>
+      
+      
+        <div id="devices-list" class="devices-list">
+      
+          <div class="loading">
+            Carregando dispositivos...
+          </div>
+      
+        </div>
+      
       </section>
 
       <footer class="footer"><span>MediaMVP Analytics</span><span id="footer-status">v0.2 • dados remotos</span></footer>

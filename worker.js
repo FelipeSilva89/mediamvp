@@ -14,7 +14,7 @@ const WEATHER_LOCATION = {
 
 const CORS_HEADERS = {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, PATCH OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Cache-Control": "public, max-age=10800"
 };
@@ -35,7 +35,7 @@ function jsonResponse(data, status = 200, extraHeaders = {}) {
             headers: {
                 "Content-Type": "application/json; charset=utf-8",
                 "Access-Control-Allow-Origin": "*",
-                "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
                 "Access-Control-Allow-Headers": "Content-Type, Authorization",
                 ...extraHeaders
             }
@@ -283,7 +283,7 @@ export default {
                 status: 204,
                 headers: {
                     "Access-Control-Allow-Origin": "*",
-                    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+                    "Access-Control-Allow-Methods": "GET,POST,PATCH, OPTIONS",
                     "Access-Control-Allow-Headers": "Content-Type, Authorization"
                 }
             });
@@ -298,6 +298,33 @@ export default {
             request.method === "POST"
         ) {
             return handleAnalytics(request, env);
+        }
+
+        // ========================================
+        // DEVICES — ADMIN
+        // ========================================
+
+        if (
+            url.pathname === "/devices" &&
+            request.method === "GET"
+        ) {
+            return handleDevices(request, env);
+        }
+
+
+        if (
+            url.pathname.startsWith("/devices/") &&
+            request.method === "PATCH"
+        ) {
+            const deviceId = decodeURIComponent(
+                url.pathname.slice("/devices/".length)
+            );
+
+            return handleDeviceUpdate(
+                request,
+                env,
+                deviceId
+            );
         }
    
 

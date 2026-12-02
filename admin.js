@@ -283,11 +283,42 @@
 
   function setupNavigation() {
     document.querySelectorAll(".nav-item").forEach((button) => {
-      button.addEventListener("click", () => {
-        document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item === button));
-        document.querySelectorAll(".section").forEach((section) => section.classList.toggle("active", section.id === button.dataset.section));
-        document.getElementById("page-title").textContent = button.textContent.trim();
+
+      button.addEventListener("click", async () => {
+
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((item) => {
+            item.classList.toggle(
+              "active",
+              item === button
+            );
+          });
+
+        document
+          .querySelectorAll(".section")
+          .forEach((section) => {
+            section.classList.toggle(
+              "active",
+              section.id === button.dataset.section
+            );
+          });
+
+        document.getElementById(
+          "page-title"
+        ).textContent = button.textContent.trim();
+
+
+        // Carrega o gerenciamento somente
+        // quando o menu Dispositivos for aberto.
+        if (
+          button.dataset.section === "devices"
+        ) {
+          await loadDevices();
+        }
+
       });
+
     });
   }
 
