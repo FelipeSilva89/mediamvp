@@ -318,7 +318,7 @@ const NEWS_UPDATE_INTERVAL =
     3 * 60 * 60 * 1000;
 
 const ADVERTISEMENTS = [
-    "assets/ads/midia-indoor-Lucas-Franca(slide).png",
+    "assets/ads/midia-indoor-Lucas-Franca(slide).gif",
     "assets/ads/midia-indoor-Lucas-Franca(slide2).png"
 ];
 
@@ -332,7 +332,7 @@ const WEATHER_ADVERTISEMENTS = [
 ];
 
 const ANNOUNCE_HERE_IMAGE =
-    "assets/ads/anuncie-aqui.png";
+    "assets/ads/anuncie-aqui.gif";
 
 
 // ========================================

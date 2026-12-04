@@ -1,4 +1,4 @@
-const APP_VERSION = "2026-12-03-1";
+const APP_VERSION = "2026-12-03-2";
 
 const CACHE_NAME = `media-player-${APP_VERSION}`;
 

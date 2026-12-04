@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 100" role="img" aria-labelledby="title">
+  <title id="title">MediaMVP</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 18v56l40-28z" stroke="#fff" stroke-width="8"/>
+    <path d="M53 28q14 18 0 36M61 20q20 26 0 52" stroke="#13baff" stroke-width="5"/>
+  </g>
+  <text x="100" y="69" fill="#fff" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="54" font-weight="800" letter-spacing="-1.8">
+    Media<tspan fill="#17b9ff">MVP</tspan>
+  </text>
+</svg>

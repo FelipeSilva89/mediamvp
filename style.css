@@ -2178,174 +2178,976 @@ body { background: #061b45; }
     opacity: .9;
 }
 
-/* ========================================
-   TEMA SAZONAL — NATAL
-   ======================================== */
+/* =====================================================
+   MEDIA MVP — EFEITOS SAZONAIS PREMIUM
+   Exclusivo para a tela inicial
+   ===================================================== */
+
+/* Camada de decoração */
+#start-screen {
+    isolation: isolate;
+}
+
+#start-screen::before {
+    z-index: 0;
+    pointer-events: none;
+}
+
+#start-screen::after {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    z-index: 1;
+    pointer-events: none;
+    border: 1px solid transparent;
+    border-radius: 18px;
+}
+
+#start-screen > * {
+    position: relative;
+    z-index: 2;
+}
+
+.welcome-header,
+.welcome-center {
+    position: relative;
+}
+
+/* =====================================================
+   NATAL — 01/12 ATÉ 26/12
+   ===================================================== */
 
 .theme-christmas #start-screen {
-
     background-color: #092b24;
-
+    background-image:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(36, 145, 83, .34),
+            transparent 60%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(3, 25, 20, .40),
+            rgba(3, 19, 17, .76)
+        ),
+        var(--welcome-bg);
 }
 
+/* Moldura dourada */
 .theme-christmas #start-screen::after {
+    border-color: rgba(235, 199, 117, .55);
+    box-shadow:
+        inset 0 0 35px rgba(235, 199, 117, .07),
+        0 0 22px rgba(235, 199, 117, .10);
+}
 
-    content: "";
+/* Iluminação ambiental */
+.theme-christmas #start-screen::before {
+    background:
+        radial-gradient(
+            ellipse at 15% 10%,
+            rgba(25, 150, 83, .17),
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 85% 10%,
+            rgba(25, 150, 83, .17),
+            transparent 38%
+        ),
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(255, 215, 130, .09),
+            transparent 65%
+        );
+}
 
+/* Cordão de luzes no topo */
+.theme-christmas .welcome-header::before {
+    content: "●  ✦  ●  ✦  ●  ✦  ●  ✦  ●  ✦  ●  ✦  ●";
     position: absolute;
-
-    inset: 12px;
-
-    z-index: 0;
-
-    pointer-events: none;
-
-    border: 1px solid rgba(235, 199, 117, .45);
-
-    border-radius: 18px;
-
+    top: clamp(-30px, -2.5vw, -14px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 100%;
+    overflow: hidden;
+    color: #f5d47e;
+    font-size: clamp(12px, 1.5vw, 20px);
+    letter-spacing: clamp(4px, 1vw, 13px);
+    white-space: nowrap;
+    text-shadow:
+        0 0 6px #ffe6a0,
+        0 0 14px rgba(255, 207, 100, .85);
+    animation: christmas-lights 3s ease-in-out infinite alternate;
 }
 
+/* Galhos de pinheiro no topo */
+.theme-christmas .welcome-header::after {
+    content: "🌿";
+    position: absolute;
+    top: -12px;
+    left: 0;
+    font-size: clamp(32px, 4vw, 58px);
+    opacity: .72;
+    transform: rotate(-25deg);
+    filter: drop-shadow(0 0 8px rgba(30, 140, 75, .4));
+}
+
+/* Decorações laterais */
+.theme-christmas .welcome-center::before {
+    content: "🎄  ✦  ✨";
+    position: absolute;
+    left: clamp(0px, 3vw, 48px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(28px, 4vw, 62px);
+    opacity: .82;
+    white-space: nowrap;
+    filter: drop-shadow(0 0 12px rgba(231, 193, 106, .3));
+}
+
+.theme-christmas .welcome-center::after {
+    content: "✨  ✦  🎁";
+    position: absolute;
+    right: clamp(0px, 3vw, 48px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: clamp(28px, 4vw, 62px);
+    opacity: .82;
+    white-space: nowrap;
+    filter: drop-shadow(0 0 12px rgba(231, 193, 106, .3));
+}
+
+/* Marca */
 .theme-christmas .brand-accent {
-
-    color: #e9c36a;
-
+    color: #f1cd79;
+    text-shadow: 0 0 14px rgba(241, 205, 121, .35);
 }
 
+/* Data */
 .theme-christmas .welcome-date {
-
     border-color: rgba(235, 199, 117, .65);
-
+    background: rgba(5, 35, 25, .65);
 }
 
+/* Botão */
 .theme-christmas #start-button {
-
     border-color: #e7c16a;
-
-    background: linear-gradient(
-        180deg,
-        #176b43,
-        #073c29
-    );
-
+    background: linear-gradient(180deg, #176b43, #073c29);
     box-shadow:
         0 0 0 1px rgba(255,255,255,.18) inset,
         0 0 22px rgba(28, 143, 83, .55),
         0 8px 28px rgba(0,0,0,.35);
-
 }
 
-.theme-christmas #start-button:hover {
+/* Animação das luzes */
+@keyframes christmas-lights {
+    from {
+        opacity: .60;
+        filter: brightness(.85);
+    }
 
-    box-shadow:
-        0 0 0 1px rgba(255,255,255,.25) inset,
-        0 0 30px rgba(48, 184, 112, .75),
-        0 10px 30px rgba(0,0,0,.4);
-
+    to {
+        opacity: 1;
+        filter: brightness(1.35);
+    }
 }
 
-
-/* Notícias */
-
-.theme-christmas .news-header .label {
-
-    color: #16834a;
-
-}
-
-
-/* Clima */
-
-.theme-christmas .weather-dashboard {
-
-    border-top: 4px solid #e7c16a;
-
-}
-
-.theme-christmas .weather-eyebrow {
-
-    color: #e7c16a;
-
-}
-
-
-/* ========================================
-   TEMA SAZONAL — ANO NOVO
-   ======================================== */
+/* =====================================================
+   ANO NOVO — 27/12 ATÉ 06/01
+   ===================================================== */
 
 .theme-new-year #start-screen {
-
     background-color: #101b3d;
-
+    background-image:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(61, 91, 166, .38),
+            transparent 60%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(5, 13, 40, .35),
+            rgba(5, 12, 37, .82)
+        ),
+        var(--welcome-bg);
 }
 
+/* Moldura dourada */
 .theme-new-year #start-screen::after {
-
-    content: "";
-
-    position: absolute;
-
-    inset: 12px;
-
-    z-index: 0;
-
-    pointer-events: none;
-
-    border: 1px solid rgba(230, 198, 119, .65);
-
-    border-radius: 18px;
-
-}
-
-.theme-new-year .brand-accent {
-
-    color: #e8c66f;
-
-}
-
-.theme-new-year .welcome-date {
-
     border-color: rgba(230, 198, 119, .65);
-
+    box-shadow:
+        inset 0 0 40px rgba(230, 198, 119, .08),
+        0 0 25px rgba(230, 198, 119, .15);
 }
 
+/* Fogos e partículas */
+.theme-new-year #start-screen::before {
+    background:
+        /* Explosão dourada superior esquerda */
+        radial-gradient(
+            circle at 12% 20%,
+            #fff0b0 0 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle at 12% 20%,
+            transparent 0 22px,
+            rgba(255, 213, 112, .75) 23px 24px,
+            transparent 25px
+        ),
+        radial-gradient(
+            circle at 12% 20%,
+            transparent 0 42px,
+            rgba(255, 213, 112, .45) 43px 44px,
+            transparent 45px
+        ),
+
+        /* Explosão azul superior direita */
+        radial-gradient(
+            circle at 88% 25%,
+            #c3eaff 0 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle at 88% 25%,
+            transparent 0 25px,
+            rgba(120, 205, 255, .75) 26px 27px,
+            transparent 28px
+        ),
+        radial-gradient(
+            circle at 88% 25%,
+            transparent 0 45px,
+            rgba(120, 205, 255, .45) 46px 47px,
+            transparent 48px
+        ),
+
+        /* Partículas douradas */
+        radial-gradient(circle at 28% 35%, rgba(255,220,140,.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 72% 42%, rgba(255,220,140,.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 45% 15%, rgba(255,220,140,.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 60% 75%, rgba(255,220,140,.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 18% 78%, rgba(120,205,255,.7) 0 2px, transparent 3px),
+        radial-gradient(circle at 83% 68%, rgba(120,205,255,.7) 0 2px, transparent 3px);
+    animation: new-year-fireworks 4s ease-in-out infinite;
+}
+
+/* Marca */
+.theme-new-year .brand-accent {
+    color: #f2d58b;
+    text-shadow: 0 0 16px rgba(242, 213, 139, .4);
+}
+
+/* Data */
+.theme-new-year .welcome-date {
+    border-color: rgba(230, 198, 119, .65);
+    background: rgba(12, 24, 60, .65);
+}
+
+/* Botão */
 .theme-new-year #start-button {
-
     border-color: #e8c66f;
-
-    background: linear-gradient(
-        180deg,
-        #344b82,
-        #111c43
-    );
-
+    background: linear-gradient(180deg, #344b82, #111c43);
     box-shadow:
         0 0 0 1px rgba(255,255,255,.18) inset,
         0 0 24px rgba(218, 180, 91, .45),
         0 8px 28px rgba(0,0,0,.35);
-
 }
 
+/* Animação dos fogos */
+@keyframes new-year-fireworks {
+    0%, 100% {
+        opacity: .50;
+        filter: brightness(.85);
+    }
 
-/* Notícias */
+    50% {
+        opacity: 1;
+        filter: brightness(1.35);
+    }
+}
+
+/* =====================================================
+   RESPONSIVIDADE
+   ===================================================== */
+
+@media (max-width: 700px) {
+    .theme-christmas .welcome-center::before {
+        left: 0;
+        font-size: 25px;
+        opacity: .45;
+    }
+
+    .theme-christmas .welcome-center::after {
+        right: 0;
+        font-size: 25px;
+        opacity: .45;
+    }
+
+    .theme-christmas .welcome-header::before {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .theme-christmas .welcome-header::after {
+        font-size: 27px;
+    }
+}
+
+@media (max-aspect-ratio: 4/3) {
+    .theme-christmas .welcome-center::before,
+    .theme-christmas .welcome-center::after {
+        opacity: .35;
+    }
+}
+
+/* Evita animações para usuários que preferem movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+    .theme-christmas .welcome-header::before,
+    .theme-new-year #start-screen::before {
+        animation: none;
+    }
+}
+
+/* =====================================================
+   MEDIA MVP — TEMAS SAZONAIS NAS NOTÍCIAS
+   Exclusivo para .news-slide
+   ===================================================== */
+
+/* Estrutura e camadas */
+.theme-christmas .news-slide,
+.theme-new-year .news-slide {
+    position: absolute;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.theme-christmas .news-slide::before,
+.theme-christmas .news-slide::after,
+.theme-new-year .news-slide::before,
+.theme-new-year .news-slide::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+}
+
+/* Mantém o conteúdo acima das decorações */
+.theme-christmas .news-wrapper,
+.theme-new-year .news-wrapper {
+    position: relative;
+    z-index: 2;
+}
+
+/* =====================================================
+   NATAL — NOTÍCIAS
+   ===================================================== */
+
+.theme-christmas .news-slide {
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(36, 120, 75, .10),
+            transparent 65%
+        ),
+        #f3f5f1;
+}
+
+/* Galhos e iluminação nos cantos superiores */
+.theme-christmas .news-slide::before {
+    inset: 0;
+    z-index: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 0% 0%,
+            rgba(25, 105, 62, .22),
+            transparent 24%
+        ),
+        radial-gradient(
+            ellipse at 100% 0%,
+            rgba(25, 105, 62, .22),
+            transparent 24%
+        ),
+        radial-gradient(
+            circle at 7% 8%,
+            rgba(225, 180, 83, .9) 0 3px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 93% 8%,
+            rgba(205, 65, 65, .85) 0 3px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 18% 4%,
+            rgba(225, 180, 83, .8) 0 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle at 82% 4%,
+            rgba(225, 180, 83, .8) 0 2px,
+            transparent 3px
+        );
+}
+
+/* Pequenos brilhos */
+.theme-christmas .news-slide::after {
+    inset: 12px;
+    z-index: 1;
+    border: 1px solid rgba(180, 145, 75, .20);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 0 25px rgba(35, 115, 70, .035);
+}
+
+/* Cabeçalho */
+.theme-christmas .news-header {
+    border-bottom: 2px solid rgba(35, 115, 70, .22);
+    padding-bottom: 14px;
+}
+
+.theme-christmas .news-header .label {
+    color: #176b43;
+    opacity: 1;
+}
+
+.theme-christmas .news-header .media-brand-accent {
+    color: #b38a36;
+}
+
+.theme-christmas .news-counter {
+    color: #176b43;
+    opacity: .75;
+}
+
+/* Imagem */
+.theme-christmas .news-image {
+    border: 3px solid rgba(184, 146, 65, .55);
+    box-shadow:
+        0 5px 18px rgba(24, 75, 48, .12),
+        0 0 0 4px rgba(255, 255, 255, .75);
+}
+
+/* Título e descrição */
+.theme-christmas .news-info h1 {
+    color: #173c2b;
+}
+
+.theme-christmas .news-description {
+    color: #4b5d52;
+}
+
+.theme-christmas .news-meta {
+    color: #68796e;
+}
+
+/* =====================================================
+   ANO NOVO — NOTÍCIAS
+   ===================================================== */
+
+.theme-new-year .news-slide {
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            rgba(75, 105, 175, .13),
+            transparent 65%
+        ),
+        #f1f3f8;
+}
+
+/* Fogos e partículas */
+.theme-new-year .news-slide::before {
+    inset: 0;
+    z-index: 0;
+
+    background:
+        /* Fogo dourado esquerdo */
+        radial-gradient(
+            circle at 7% 12%,
+            rgba(225, 180, 83, .95) 0 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle at 7% 12%,
+            transparent 0 20px,
+            rgba(210, 170, 85, .50) 21px 22px,
+            transparent 23px
+        ),
+        radial-gradient(
+            circle at 7% 12%,
+            transparent 0 38px,
+            rgba(210, 170, 85, .28) 39px 40px,
+            transparent 41px
+        ),
+
+        /* Fogo azul direito */
+        radial-gradient(
+            circle at 93% 12%,
+            rgba(90, 160, 220, .95) 0 2px,
+            transparent 3px
+        ),
+        radial-gradient(
+            circle at 93% 12%,
+            transparent 0 23px,
+            rgba(90, 160, 220, .50) 24px 25px,
+            transparent 26px
+        ),
+        radial-gradient(
+            circle at 93% 12%,
+            transparent 0 40px,
+            rgba(90, 160, 220, .28) 41px 42px,
+            transparent 43px
+        ),
+
+        /* Partículas */
+        radial-gradient(circle at 25% 18%, #d6ad58 0 2px, transparent 3px),
+        radial-gradient(circle at 75% 20%, #d6ad58 0 2px, transparent 3px),
+        radial-gradient(circle at 18% 35%, #8bbde5 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 38%, #8bbde5 0 2px, transparent 3px);
+}
+
+/* Moldura */
+.theme-new-year .news-slide::after {
+    inset: 12px;
+    z-index: 1;
+    border: 1px solid rgba(190, 155, 75, .35);
+    border-radius: 12px;
+    box-shadow:
+        inset 0 0 25px rgba(55, 80, 140, .035);
+}
+
+/* Cabeçalho */
+.theme-new-year .news-header {
+    border-bottom: 2px solid rgba(65, 90, 145, .22);
+    padding-bottom: 14px;
+}
 
 .theme-new-year .news-header .label {
+    color: #344d82;
+    opacity: 1;
+}
 
-    color: #a27b26;
+.theme-new-year .news-header .media-brand-accent {
+    color: #b38a36;
+}
 
+.theme-new-year .news-counter {
+    color: #344d82;
+    opacity: .75;
+}
+
+/* Imagem */
+.theme-new-year .news-image {
+    border: 3px solid rgba(190, 155, 75, .55);
+    box-shadow:
+        0 5px 18px rgba(40, 55, 100, .12),
+        0 0 0 4px rgba(255, 255, 255, .75);
+}
+
+/* Título e descrição */
+.theme-new-year .news-info h1 {
+    color: #1b2e53;
+}
+
+.theme-new-year .news-description {
+    color: #4e5b72;
+}
+
+.theme-new-year .news-meta {
+    color: #6d7890;
+}
+
+/* =====================================================
+   ANIMAÇÕES E ACESSIBILIDADE
+   ===================================================== */
+
+@keyframes news-christmas-glow {
+    0%, 100% {
+        opacity: .65;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes news-new-year-glow {
+    0%, 100% {
+        opacity: .55;
+        filter: brightness(.9);
+    }
+
+    50% {
+        opacity: 1;
+        filter: brightness(1.2);
+    }
+}
+
+.theme-christmas .news-slide::before {
+    animation: news-christmas-glow 5s ease-in-out infinite;
+}
+
+.theme-new-year .news-slide::before {
+    animation: news-new-year-glow 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-christmas .news-slide::before,
+    .theme-new-year .news-slide::before {
+        animation: none;
+    }
+}
+
+/* =====================================================
+   MEDIA MVP — TEMAS SAZONAIS NO CLIMA
+   Exclusivo para .weather-dashboard
+   A coluna de publicidade permanece inalterada.
+   ===================================================== */
+
+/* =====================================================
+   NATAL — PAINEL METEOROLÓGICO
+   ===================================================== */
+
+.theme-christmas .weather-dashboard {
+    background:
+        radial-gradient(
+            ellipse at 10% 5%,
+            rgba(35, 150, 85, .25),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 90% 95%,
+            rgba(218, 177, 91, .10),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #103e30 0%,
+            #092e26 52%,
+            #071f1b 100%
+        );
+}
+
+/* Iluminação e detalhes decorativos */
+.theme-christmas .weather-dashboard::before {
+    border-color: rgba(238, 201, 117, .20);
+
+    box-shadow:
+        0 0 0 35px rgba(238, 201, 117, .035),
+        0 0 0 75px rgba(238, 201, 117, .025),
+        0 0 0 120px rgba(35, 150, 85, .025);
+}
+
+/* Pontos de luz e detalhes nos cantos */
+.theme-christmas .weather-dashboard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background:
+        radial-gradient(
+            circle at 5% 8%,
+            rgba(255, 221, 145, .95) 0 2px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 9% 13%,
+            rgba(72, 205, 125, .85) 0 3px,
+            transparent 5px
+        ),
+        radial-gradient(
+            circle at 95% 8%,
+            rgba(255, 221, 145, .90) 0 2px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 91% 14%,
+            rgba(205, 75, 75, .85) 0 3px,
+            transparent 5px
+        ),
+        radial-gradient(
+            circle at 16% 92%,
+            rgba(255, 221, 145, .65) 0 2px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 84% 90%,
+            rgba(72, 205, 125, .65) 0 2px,
+            transparent 4px
+        );
+
+    animation: weather-christmas-glow 5s ease-in-out infinite;
+}
+
+/* Garante que os conteúdos fiquem acima dos efeitos */
+.theme-christmas .weather-dashboard > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Cabeçalho */
+.theme-christmas .weather-eyebrow {
+    color: #e8c77e;
+}
+
+.theme-christmas .weather-dashboard-header h1 span {
+    color: #a9d8b9;
+}
+
+.theme-christmas .weather-panel-title {
+    color: #fff2d2;
+}
+
+.theme-christmas .weather-live-indicator {
+    color: #c6ddcf;
+}
+
+.theme-christmas .weather-live-indicator i {
+    background: #e4c16e;
+    box-shadow: 0 0 12px rgba(228, 193, 110, .75);
+}
+
+/* Cartões dos dias */
+.theme-christmas .weather-day {
+    border-color: rgba(226, 197, 125, .30);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, .11),
+            rgba(255, 255, 255, .035)
+        );
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, .16),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.theme-christmas .weather-day-heading strong {
+    color: #f4d995;
+}
+
+.theme-christmas .weather-day-heading span {
+    color: #c2d8c9;
+}
+
+.theme-christmas .weather-day-condition {
+    color: #e0eee4;
+}
+
+.theme-christmas .weather-day-temp strong {
+    color: #ffe1a0;
+}
+
+.theme-christmas .weather-day-temp span {
+    color: #c1d7c9;
+}
+
+.theme-christmas .weather-updated {
+    color: #c1d7c9;
+}
+
+.theme-christmas .weather-empty {
+    color: #f4ead2;
 }
 
 
-/* Clima */
+/* =====================================================
+   ANO NOVO — PAINEL METEOROLÓGICO
+   ===================================================== */
 
 .theme-new-year .weather-dashboard {
-
-    border-top: 4px solid #e8c66f;
-
+    background:
+        radial-gradient(
+            ellipse at 10% 5%,
+            rgba(76, 116, 210, .28),
+            transparent 42%
+        ),
+        radial-gradient(
+            ellipse at 90% 95%,
+            rgba(218, 180, 91, .12),
+            transparent 40%
+        ),
+        linear-gradient(
+            135deg,
+            #172d5c 0%,
+            #101f46 52%,
+            #09152f 100%
+        );
 }
 
+/* Iluminação de fundo */
+.theme-new-year .weather-dashboard::before {
+    border-color: rgba(232, 198, 119, .23);
+
+    box-shadow:
+        0 0 0 35px rgba(232, 198, 119, .035),
+        0 0 0 75px rgba(100, 157, 230, .035),
+        0 0 0 120px rgba(232, 198, 119, .02);
+}
+
+/* Fogos e partículas */
+.theme-new-year .weather-dashboard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+
+    background:
+        /* Fogo dourado esquerdo */
+        radial-gradient(
+            circle at 7% 12%,
+            rgba(255, 231, 163, .95) 0 2px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 7% 12%,
+            transparent 0 22px,
+            rgba(255, 213, 112, .65) 23px 24px,
+            transparent 26px
+        ),
+        radial-gradient(
+            circle at 7% 12%,
+            transparent 0 40px,
+            rgba(255, 213, 112, .35) 41px 42px,
+            transparent 44px
+        ),
+
+        /* Fogo azul direito */
+        radial-gradient(
+            circle at 93% 15%,
+            rgba(181, 225, 255, .95) 0 2px,
+            transparent 4px
+        ),
+        radial-gradient(
+            circle at 93% 15%,
+            transparent 0 24px,
+            rgba(120, 205, 255, .65) 25px 26px,
+            transparent 28px
+        ),
+        radial-gradient(
+            circle at 93% 15%,
+            transparent 0 43px,
+            rgba(120, 205, 255, .35) 44px 45px,
+            transparent 47px
+        ),
+
+        /* Partículas douradas */
+        radial-gradient(circle at 22% 32%, #f5d58a 0 2px, transparent 4px),
+        radial-gradient(circle at 78% 35%, #f5d58a 0 2px, transparent 4px),
+        radial-gradient(circle at 45% 12%, #e9c16e 0 2px, transparent 4px),
+        radial-gradient(circle at 63% 88%, #e9c16e 0 2px, transparent 4px),
+        radial-gradient(circle at 15% 78%, #8ccfff 0 2px, transparent 4px),
+        radial-gradient(circle at 86% 75%, #8ccfff 0 2px, transparent 4px);
+
+    animation: weather-new-year-glow 5s ease-in-out infinite;
+}
+
+/* Conteúdo acima das decorações */
+.theme-new-year .weather-dashboard > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Cabeçalho */
 .theme-new-year .weather-eyebrow {
+    color: #f0d18a;
+}
 
-    color: #e8c66f;
+.theme-new-year .weather-dashboard-header h1 span {
+    color: #b4d5fa;
+}
 
+.theme-new-year .weather-panel-title {
+    color: #fff0cb;
+}
+
+.theme-new-year .weather-live-indicator {
+    color: #c3d5f0;
+}
+
+.theme-new-year .weather-live-indicator i {
+    background: #e8c66f;
+    box-shadow: 0 0 12px rgba(232, 198, 111, .75);
+}
+
+/* Cartões dos dias */
+.theme-new-year .weather-day {
+    border-color: rgba(232, 198, 119, .35);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255, 255, 255, .12),
+            rgba(255, 255, 255, .035)
+        );
+
+    box-shadow:
+        0 8px 22px rgba(0, 0, 0, .18),
+        inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+.theme-new-year .weather-day-heading strong {
+    color: #f4d995;
+}
+
+.theme-new-year .weather-day-heading span {
+    color: #c5d5ee;
+}
+
+.theme-new-year .weather-day-condition {
+    color: #e1eafa;
+}
+
+.theme-new-year .weather-day-temp strong {
+    color: #ffe2a0;
+}
+
+.theme-new-year .weather-day-temp span {
+    color: #c1d5ef;
+}
+
+.theme-new-year .weather-updated {
+    color: #c1d5ef;
+}
+
+.theme-new-year .weather-empty {
+    color: #f4ead2;
+}
+
+
+/* =====================================================
+   ANIMAÇÕES E ACESSIBILIDADE
+   ===================================================== */
+
+@keyframes weather-christmas-glow {
+    0%, 100% {
+        opacity: .65;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes weather-new-year-glow {
+    0%, 100% {
+        opacity: .55;
+        filter: brightness(.9);
+    }
+
+    50% {
+        opacity: 1;
+        filter: brightness(1.2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-christmas .weather-dashboard::after,
+    .theme-new-year .weather-dashboard::after {
+        animation: none;
+    }
 }
