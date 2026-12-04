@@ -69,6 +69,70 @@ function updateWelcomeScreen() {
 updateWelcomeScreen();
 setInterval(updateWelcomeScreen, 1000);
 
+// ========================================
+// TEMAS SAZONAIS AUTOMÁTICOS
+// ========================================
+
+function applySeasonalTheme() {
+
+    const now = new Date();
+
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+
+    const currentDate =
+        `${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+    let theme = "";
+
+    // NATAL: 01/12 até 26/12
+    if (
+        currentDate >= "12-01" &&
+        currentDate <= "12-26"
+    ) {
+
+        theme = "theme-christmas";
+        //theme = "theme-new-year";
+
+    }
+
+    // ANO NOVO: 27/12 até 06/01
+    else if (
+        currentDate >= "12-27" ||
+        currentDate <= "01-06"
+    ) {
+
+        theme = "theme-new-year";
+
+    }
+
+    // Remove temas anteriores
+    document.body.classList.remove(
+        "theme-christmas",
+        "theme-new-year"
+    );
+
+    // Aplica o tema correspondente
+    if (theme) {
+        document.body.classList.add(theme);
+    }
+
+    console.log(
+        "Tema sazonal aplicado:",
+        theme || "Padrão"
+    );
+
+}
+
+
+// Identifica o tema ao abrir o player
+applySeasonalTheme();
+
+// Verifica novamente a cada minuto
+setInterval(
+    applySeasonalTheme,
+    60 * 1000
+);
 
 // ========================================
 // INFORMAÇÕES AO MOTORISTA
@@ -146,7 +210,7 @@ function updateDriverInfo() {
         } else {
 
             driverMessage.textContent =
-                "Boa noite e bom trabalho!";
+                "Boa noite!";
 
         }
 
