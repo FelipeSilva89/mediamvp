@@ -31,10 +31,43 @@
         </main>
 
         <footer class="welcome-footer">
-            <div class="welcome-location">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-7.2 8-13a8 8 0 1 0-16 0c0 5.8 8 13 8 13Zm0-10.5A3.5 3.5 0 1 1 12 4.5a3.5 3.5 0 0 1 0 7Z" fill="currentColor"/></svg>
-                <span>ITAPETININGA — SP</span>
+        
+            <div class="welcome-footer-left">
+        
+                <div id="driver-info" class="driver-info" aria-label="Informações ao motorista">
+                    <div class="driver-info-title">
+                        🚗 INFORMAÇÕES AO MOTORISTA
+                    </div>
+        
+                    <div id="driver-weather" class="driver-info-line">
+                        🌡️ Carregando clima...
+                    </div>
+        
+                    <div id="driver-rain" class="driver-info-line">
+                        🌤️ Verificando previsão...
+                    </div>
+        
+                    <div id="driver-traffic-time" class="driver-info-line">
+                        ⚠️ Verificando horário de movimento...
+                    </div>
+        
+                    <div id="driver-message" class="driver-info-message">
+                        Tenha um bom trabalho!
+                    </div>
+                </div>
+        
+                <div class="welcome-location">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M12 22s8-7.2 8-13a8 8 0 1 0-16 0c0 5.8 8 13 8 13Zm0-10.5A3.5 3.5 0 1 1 12 4.5a3.5 3.5 0 0 1 0 7Z"
+                            fill="currentColor" />
+                    </svg>
+        
+                    <span>ITAPETININGA — SP</span>
+                </div>
+        
             </div>
+        
             <button id="start-button" type="button">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12 6 3.8Z" fill="currentColor"/></svg>
                 <span>Iniciar</span>

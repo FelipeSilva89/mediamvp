@@ -932,3 +932,72 @@ body { background: #061b45; }
 .news-meta { gap: 9px; margin-top: clamp(22px, 3vh, 38px); color: #52677e; font-size: clamp(13px, 1vw, 16px); font-weight: 600; }
 .news-meta span:last-child { color: #0879b8; font-weight: 800; }
 @media (max-width: 800px) { .news-slide { padding: 18px; } .news-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; } .news-image { height: 38vh; } .news-info h1 { font-size: clamp(25px, 5vw, 36px); } .news-description { font-size: clamp(16px, 3vw, 20px); } .news-meta { margin-top: 16px; } }
+
+/* ========================================
+   INFORMAÇÕES AO MOTORISTA
+   ======================================== */
+
+.welcome-footer-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+}
+
+.driver-info {
+    width: clamp(300px, 32vw, 500px);
+
+    padding: 18px 22px;
+
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 16px;
+
+    background: rgba(5, 23, 58, .58);
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, .22);
+
+    color: #fff;
+
+    text-shadow:
+        0 2px 8px rgba(0, 0, 0, .45);
+}
+
+.driver-info-title {
+    margin-bottom: 12px;
+
+    font-size: clamp(15px, 1.35vw, 21px);
+
+    font-weight: 800;
+
+    letter-spacing: .02em;
+}
+
+.driver-info-line {
+    margin-top: 7px;
+
+    font-size: clamp(14px, 1.2vw, 19px);
+
+    line-height: 1.35;
+
+    font-weight: 600;
+}
+
+.driver-info-message {
+    margin-top: 13px;
+
+    padding-top: 10px;
+
+    border-top: 1px solid rgba(255, 255, 255, .16);
+
+    font-size: clamp(13px, 1.05vw, 17px);
+
+    font-weight: 600;
+
+    opacity: .9;
+}

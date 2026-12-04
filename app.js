@@ -23,6 +23,18 @@ const welcomeDate =
 const welcomeGreeting =
     document.getElementById("welcome-greeting");
 
+const driverWeather =
+    document.getElementById("driver-weather");
+
+const driverRain =
+    document.getElementById("driver-rain");
+
+const driverTrafficTime =
+    document.getElementById("driver-traffic-time");
+
+const driverMessage =
+    document.getElementById("driver-message");
+
 // Atualiza relógio, data e saudação sem depender de API.
 function updateWelcomeScreen() {
     const now = new Date();
@@ -58,6 +70,157 @@ updateWelcomeScreen();
 setInterval(updateWelcomeScreen, 1000);
 
 
+// ========================================
+// INFORMAÇÕES AO MOTORISTA
+// ========================================
+
+function updateDriverInfo() {
+
+    const now = new Date();
+
+    // ------------------------------------
+    // HORÁRIO DE MAIOR MOVIMENTO
+    // ------------------------------------
+
+    const hour = now.getHours();
+    const minutes = now.getMinutes();
+
+    const currentMinutes =
+        (hour * 60) + minutes;
+
+    const morningStart = 7 * 60;
+    const morningEnd = 9 * 60;
+
+    const eveningStart = 17 * 60;
+    const eveningEnd = 19 * 60 + 30;
+
+    let trafficMessage =
+        "⚠️ Fora dos horários de maior movimento";
+
+    if (
+        currentMinutes >= morningStart &&
+        currentMinutes <= morningEnd
+    ) {
+
+        trafficMessage =
+            "⚠️ Horário de maior movimento: 7h às 9h";
+
+    } else if (
+        currentMinutes >= eveningStart &&
+        currentMinutes <= eveningEnd
+    ) {
+
+        trafficMessage =
+            "⚠️ Horário de maior movimento: 17h às 19h30";
+
+    }
+
+    if (driverTrafficTime) {
+        driverTrafficTime.textContent =
+            trafficMessage;
+    }
+
+
+    // ------------------------------------
+    // MENSAGEM
+    // ------------------------------------
+
+    if (driverMessage) {
+
+        if (
+            hour >= 5 &&
+            hour < 12
+        ) {
+
+            driverMessage.textContent =
+                "Bom trabalho e uma ótima manhã!";
+
+        } else if (
+            hour >= 12 &&
+            hour < 18
+        ) {
+
+            driverMessage.textContent =
+                "Tenha um bom trabalho!";
+
+        } else {
+
+            driverMessage.textContent =
+                "Boa noite e bom trabalho!";
+
+        }
+
+    }
+
+
+    // ------------------------------------
+    // CLIMA
+    // ------------------------------------
+
+    if (
+        weather &&
+        Array.isArray(weather.forecast) &&
+        weather.forecast.length > 0
+    ) {
+
+        const today =
+            weather.forecast[0];
+
+        const max =
+            Number(today.max);
+
+        const min =
+            Number(today.min);
+
+        if (
+            Number.isFinite(max) &&
+            Number.isFinite(min)
+        ) {
+
+            if (driverWeather) {
+
+                driverWeather.textContent =
+                    `🌡️ Hoje: máx ${Math.round(max)}°C / mín ${Math.round(min)}°C`;
+
+            }
+
+        }
+
+        const condition =
+            getWeatherCondition(
+                today.conditionCode
+            );
+
+        if (driverRain) {
+
+            const rainCodes = [
+                6, 7, 8,
+                12, 14, 16,
+                21, 22, 23,
+                24, 25
+            ];
+
+            if (
+                rainCodes.includes(
+                    Number(today.conditionCode)
+                )
+            ) {
+
+                driverRain.textContent =
+                    "🌧️ Possibilidade de chuva";
+
+            } else {
+
+                driverRain.textContent =
+                    `${condition.icon} ${condition.text}`;
+
+            }
+
+        }
+
+    }
+
+}
 
 
 // ========================================
@@ -141,6 +304,10 @@ let weather = {
     updatedAt: null,
     forecast: []
 };
+
+// Atualiza as informações ao motorista
+updateDriverInfo();
+setInterval(updateDriverInfo, 60000);
 
 
 // ========================================
