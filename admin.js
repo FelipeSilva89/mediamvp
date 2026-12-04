@@ -507,6 +507,345 @@
     );
   }
 
+  function bindDeviceEditButtons(devices) {
+
+    document
+      .querySelectorAll("[data-device-edit]")
+      .forEach((button) => {
+
+        button.addEventListener("click", () => {
+
+          const deviceId =
+            button.dataset.deviceEdit;
+
+          const device =
+            devices.find(
+              (item) =>
+                item.deviceId === deviceId
+            );
+
+          if (!device) {
+            return;
+          }
+
+          showDeviceEditForm(device);
+
+        });
+
+      });
+
+  }
+
+
+  function showDeviceEditForm(device) {
+
+    const container =
+      document.getElementById(
+        "devices-list"
+      );
+
+    if (!container) {
+      return;
+    }
+
+
+    container.innerHTML = `
+
+    <article
+      class="device-card device-edit-card"
+    >
+
+      <div class="device-card-header">
+
+        <div>
+
+          <span class="device-status status-online">
+            Editando dispositivo
+          </span>
+
+          <h3>
+            ${escapeHtml(
+      device.name ||
+      "Não identificado"
+    )}
+          </h3>
+
+        </div>
+
+      </div>
+
+
+      <form id="device-edit-form">
+
+        <div class="device-edit-form">
+
+          <label>
+            Nome do dispositivo
+
+            <input
+              id="device-name"
+              name="name"
+              type="text"
+              value="${escapeHtml(
+      device.name || ""
+    )}"
+              required
+            >
+
+          </label>
+
+
+          <label>
+            Tipo
+
+            <select
+              id="device-type"
+              name="type"
+            >
+
+              <option
+                value="tablet"
+                ${device.type === "tablet" ? "selected" : ""}
+              >
+                Tablet
+              </option>
+
+              <option
+                value="desktop"
+                ${device.type === "desktop" ? "selected" : ""}
+              >
+                Desktop
+              </option>
+
+              <option
+                value="tv"
+                ${device.type === "tv" ? "selected" : ""}
+              >
+                TV
+              </option>
+
+              <option
+                value="outro"
+                ${device.type === "outro" ? "selected" : ""}
+              >
+                Outro
+              </option>
+
+            </select>
+
+          </label>
+
+
+          <label>
+            Localização
+
+            <input
+              id="device-location"
+              name="location"
+              type="text"
+              value="${escapeHtml(
+      device.location || ""
+    )}"
+            >
+
+          </label>
+
+
+          <label>
+            Ambiente
+
+            <select
+              id="device-environment"
+              name="environment"
+            >
+
+              <option
+                value="production"
+                ${device.environment === "production" ? "selected" : ""}
+              >
+                Produção
+              </option>
+
+              <option
+                value="development"
+                ${device.environment === "development" ? "selected" : ""}
+              >
+                Desenvolvimento
+              </option>
+
+              <option
+                value="test"
+                ${device.environment === "test" ? "selected" : ""}
+              >
+                Teste
+              </option>
+
+            </select>
+
+          </label>
+
+
+          <label class="device-checkbox">
+
+            <input
+              id="device-active"
+              name="active"
+              type="checkbox"
+              ${device.active ? "checked" : ""}
+            >
+
+            Dispositivo ativo
+
+          </label>
+
+
+          <div class="device-edit-actions">
+
+            <button
+              type="submit"
+              class="primary-button"
+            >
+              Salvar alterações
+            </button>
+
+
+            <button
+              type="button"
+              id="cancel-device-edit"
+              class="secondary-button"
+            >
+              Cancelar
+            </button>
+
+          </div>
+
+        </div>
+
+      </form>
+
+    </article>
+
+  `;
+
+
+    const form =
+      document.getElementById(
+        "device-edit-form"
+      );
+
+
+    form.addEventListener(
+      "submit",
+      async (event) => {
+
+        event.preventDefault();
+
+        const name =
+          document
+            .getElementById("device-name")
+            .value
+            .trim();
+
+        if (!name) {
+          alert(
+            "Informe um nome para o dispositivo."
+          );
+          return;
+        }
+
+
+        const payload = {
+
+          name,
+
+          type:
+            document
+              .getElementById("device-type")
+              .value,
+
+          location:
+            document
+              .getElementById("device-location")
+              .value
+              .trim(),
+
+          environment:
+            document
+              .getElementById("device-environment")
+              .value,
+
+          active:
+            document
+              .getElementById("device-active")
+              .checked
+
+        };
+
+
+        try {
+
+          const saveButton =
+            form.querySelector(
+              "button[type='submit']"
+            );
+
+          saveButton.disabled = true;
+          saveButton.textContent =
+            "Salvando...";
+
+
+          await api(
+            `/devices/${encodeURIComponent(
+              device.deviceId
+            )}`,
+            {
+              method: "PATCH",
+
+              body:
+                JSON.stringify(
+                  payload
+                )
+            }
+          );
+
+
+          await loadDevices();
+
+        } catch (error) {
+
+          alert(
+            error.message ||
+            "Não foi possível salvar o dispositivo."
+          );
+
+          const saveButton =
+            form.querySelector(
+              "button[type='submit']"
+            );
+
+          saveButton.disabled = false;
+          saveButton.textContent =
+            "Salvar alterações";
+
+        }
+
+      }
+    );
+
+
+    document
+      .getElementById(
+        "cancel-device-edit"
+      )
+      .addEventListener(
+        "click",
+        () => {
+          loadDevices();
+        }
+      );
+
+  }
+
   function getDeviceStatus(
     lastSeenAt,
     active
